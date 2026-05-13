@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADMIN — Panneau de contrôle</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--g:#00ff41;--gm:#00c832;--gl:#004d12;--gd:#001a06;--red:#ff003c}
+    body{background:#050f05;color:var(--g);font-family:'Share Tech Mono',monospace;min-height:100vh;padding:30px}
+    h1{font-family:'VT323',monospace;font-size:3em;letter-spacing:.1em;text-shadow:0 0 18px var(--g);margin-bottom:4px}
+    .sub{color:var(--gm);font-size:.8em;letter-spacing:.3em;margin-bottom:30px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1100px}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--gd);border:1px solid var(--gl);padding:22px}
+    .card h2{font-family:'VT323',monospace;font-size:1.7em;margin-bottom:14px;color:var(--gm);letter-spacing:.1em}
+    #visitor-list{width:100%;border-collapse:collapse;font-size:.78em}
+    #visitor-list th{color:var(--gm);text-align:left;padding:5px 8px;border-bottom:1px solid var(--gl);letter-spacing:.1em}
+    #visitor-list td{padding:5px 8px;border-bottom:1px solid #001500;vertical-align:top;word-break:break-word}
+    .no-visitors{color:var(--gl);font-size:.85em;padding:12px 0}
+    #visitor-count{font-size:.8em;color:var(--gm);margin-bottom:10px}
+    label{display:block;font-size:.8em;color:var(--gm);margin-bottom:5px;letter-spacing:.1em}
+    input[type=text],textarea{width:100%;background:#000;border:1px solid var(--gl);color:var(--g);font-family:'Share Tech Mono',monospace;font-size:.85em;padding:8px;margin-bottom:12px;outline:none;resize:vertical}
+    input[type=text]:focus,textarea:focus{border-color:var(--gm);box-shadow:0 0 8px #00ff4133}
+    .btn{display:inline-block;background:transparent;border:1px solid var(--g);color:var(--g);font-family:'Share Tech Mono',monospace;font-size:.85em;letter-spacing:.15em;padding:9px 20px;cursor:pointer;transition:all .15s;margin-right:8px;margin-bottom:8px}
+    .btn:hover{background:var(--g);color:#000}
+    .btn.danger{border-color:var(--red);color:var(--red)}
+    .btn.danger:hover{background:var(--red);color:#fff}
+    .toggle-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+    .toggle{position:relative;width:46px;height:24px;flex-shrink:0}
+    .toggle input{opacity:0;width:0;height:0}
+    .slider{position:absolute;inset:0;background:#001500;border:1px solid var(--gl);cursor:pointer;transition:.3s}
+    .slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#333;transition:.3s}
+    input:checked+.slider{background:var(--gl);border-color:var(--gm)}
+    input:checked+.slider::before{transform:translateX(22px);background:var(--g);box-shadow:0 0 6px var(--g)}
+    .toggle-label{font-size:.82em;letter-spacing:.1em}
+    #status-bar{margin-top:24px;max-width:1100px;padding:10px 16px;border:1px solid var(--gl);font-size:.78em;color:var(--gm);letter-spacing:.1em;min-height:36px}
+    .presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+    .preset{font-size:.72em;padding:4px 10px;cursor:pointer;border:1px solid var(--gl);color:var(--gl);background:transparent;font-family:'Share Tech Mono',monospace;transition:all .15s}
+    .preset:hover{border-color:var(--gm);color:var(--gm)}
+    .new-visit{animation:highlight .8s ease}
+    @keyframes highlight{0%{background:#003300}100%{background:transparent}}
+  </style>
+</head>
+<body>
+
+<h1>&gt; ADMIN PANEL</h1>
+<div class="sub">// CONTRÔLE À DISTANCE — ERROR 404</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>👁 VISITEURS</h2>
+    <div id="visitor-count">En attente...</div>
+    <table id="visitor-list">
+      <thead>
+        <tr>
+          <th>Heure</th><th>Fuseau</th><th>Écran</th><th>Langue</th><th>Navigateur</th>
+        </tr>
+      </thead>
+      <tbody id="visitor-tbody">
+        <tr><td colspan="5" class="no-visitors">Personne n'a encore ouvert le lien...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>⚡ CONTRÔLES</h2>
+    <div class="toggle-row">
+      <label class="toggle"><input type="checkbox" id="toggle-hide"><span class="slider"></span></label>
+      <span class="toggle-label">MASQUER le texte ERROR 404 (écran noir)</span>
+    </div>
+    <div class="toggle-row">
+      <label class="toggle"><input type="checkbox" id="toggle-msg"><span class="slider"></span></label>
+      <span class="toggle-label">AFFICHER un message sur leur écran</span>
+    </div>
+    <label>TITRE DU MESSAGE</label>
+    <input type="text" id="msg-title" value="ACCÈS REFUSÉ">
+    <label>CORPS DU MESSAGE</label>
+    <textarea id="msg-body" rows="3">Ton adresse IP a été enregistrée.</textarea>
+    <div class="presets">
+      <button class="preset" onclick="setPreset('ACCÈS REFUSÉ','Ton adresse IP a été enregistrée. Déconnecte-toi maintenant.')">🔴 IP détectée</button>
+      <button class="preset" onclick="setPreset('⚠ ALERTE','Activité suspecte détectée sur ton appareil.')">⚠ Alerte</button>
+      <button class="preset" onclick="setPreset('SYSTÈME COMPROMIS','Connexion interceptée. Ferme cette fenêtre immédiatement.')">💀 Compromis</button>
+      <button class="preset" onclick="setPreset('GG','Tu as trouvé la page secrète. Bien joué 😄')">✅ GG</button>
+    </div>
+    <button class="btn" onclick="sendControl()">▶ ENVOYER</button>
+    <button class="btn danger" onclick="resetAll()">✕ RÉINITIALISER</button>
+  </div>
+</div>
+
+<div id="status-bar">// En attente...</div>
+
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+<script>
+const PUSHER_KEY    = '4958e216fdd9fb34110f';
+const PUSHER_SECRET = 'ae6c75d156834ec3f9f0';
+const PUSHER_APP_ID = '2153916';
+const PUSHER_CLUSTER= 'eu';
+
+/* ══ CONNEXION — écouter les visiteurs ══ */
+const pusher  = new Pusher(PUSHER_KEY, { cluster: PUSHER_CLUSTER });
+const visitorChan = pusher.subscribe('visitor-log');
+let visitors = [], totalCount = 0;
+
+visitorChan.bind('new-visit', function(data) {
+  totalCount++;
+  visitors.unshift(data);
+  renderVisitors();
+  status(`🟢 Nouveau visiteur ! Total : ${totalCount}`);
+});
+
+function renderVisitors() {
+  const tbody = document.getElementById('visitor-tbody');
+  document.getElementById('visitor-count').textContent = `${visitors.length} visite(s)`;
+  if (!visitors.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="no-visitors">Personne n\'a encore ouvert le lien...</td></tr>';
+    return;
+  }
+  tbody.innerHTML = visitors.map((v,i) => `
+    <tr class="${i===0?'new-visit':''}">
+      <td>${v.time||'—'}</td>
+      <td>${v.tz||'—'}</td>
+      <td>${v.screen||'—'}</td>
+      <td>${v.lang||'—'}</td>
+      <td title="${v.ua||''}">${(v.ua||'').slice(0,45)}...</td>
+    </tr>`).join('');
+}
+
+/* ══ ENVOYER COMMANDE via API REST Pusher ══ */
+async function triggerDirect(eventName, eventData) {
+  const ts      = Math.floor(Date.now()/1000).toString();
+  const bodyStr = JSON.stringify(eventData);
+  const md5body = await md5(bodyStr);
+  const toSign  = `POST\n/apps/${PUSHER_APP_ID}/events\nauth_key=${PUSHER_KEY}&auth_timestamp=${ts}&auth_version=1.0&body_md5=${md5body}&channels[]=admin-control&name=${eventName}`;
+  const sig     = await hmacSHA256(PUSHER_SECRET, toSign);
+  const url     = `https://api-${PUSHER_CLUSTER}.pusher.com/apps/${PUSHER_APP_ID}/events?auth_key=${PUSHER_KEY}&auth_timestamp=${ts}&auth_version=1.0&body_md5=${md5body}&auth_signature=${sig}`;
+  try {
+    const res = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name:eventName, channels:['admin-control'], data:bodyStr})
+    });
+    return res.ok;
+  } catch(e) { return false; }
+}
+
+async function hmacSHA256(secret, message) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sig = await crypto.subtle.sign('HMAC',key,enc.encode(message));
+  return Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function md5(str) {
+  function safeAdd(x,y){const l=(x&0xffff)+(y&0xffff);return((x>>16)+(y>>16)+(l>>16)<<16)|(l&0xffff)}
+  function rol(n,c){return(n<<c)|(n>>>(32-c))}
+  function cmn(q,a,b,x,s,t){return safeAdd(rol(safeAdd(safeAdd(a,q),safeAdd(x,t)),s),b)}
+  function ff(a,b,c,d,x,s,t){return cmn((b&c)|((~b)&d),a,b,x,s,t)}
+  function gg(a,b,c,d,x,s,t){return cmn((b&d)|(c&(~d)),a,b,x,s,t)}
+  function hh(a,b,c,d,x,s,t){return cmn(b^c^d,a,b,x,s,t)}
+  function ii(a,b,c,d,x,s,t){return cmn(c^(b|(~d)),a,b,x,s,t)}
+  const bytes=unescape(encodeURIComponent(str));
+  const x=[];for(let i=0;i<bytes.length*8;i+=8)x[i>>5]|=(bytes.charCodeAt(i/8)&0xff)<<(i%32);
+  x[(((bytes.length*8+64)>>>9)<<4)+14]=bytes.length*8;
+  let[a,b,c,d]=[1732584193,-271733879,-1732584194,271733878];
+  for(let i=0;i<x.length;i+=16){
+    let[oa,ob,oc,od]=[a,b,c,d];
+    a=ff(a,b,c,d,x[i+0],7,-680876936);d=ff(d,a,b,c,x[i+1],12,-389564586);c=ff(c,d,a,b,x[i+2],17,606105819);b=ff(b,c,d,a,x[i+3],22,-1044525330);
+    a=ff(a,b,c,d,x[i+4],7,-176418897);d=ff(d,a,b,c,x[i+5],12,1200080426);c=ff(c,d,a,b,x[i+6],17,-1473231341);b=ff(b,c,d,a,x[i+7],22,-45705983);
+    a=ff(a,b,c,d,x[i+8],7,1770035416);d=ff(d,a,b,c,x[i+9],12,-1958414417);c=ff(c,d,a,b,x[i+10],17,-42063);b=ff(b,c,d,a,x[i+11],22,-1990404162);
+    a=ff(a,b,c,d,x[i+12],7,1804603682);d=ff(d,a,b,c,x[i+13],12,-40341101);c=ff(c,d,a,b,x[i+14],17,-1502002290);b=ff(b,c,d,a,x[i+15],22,1236535329);
+    a=gg(a,b,c,d,x[i+1],5,-165796510);d=gg(d,a,b,c,x[i+6],9,-1069501632);c=gg(c,d,a,b,x[i+11],14,643717713);b=gg(b,c,d,a,x[i+0],20,-373897302);
+    a=gg(a,b,c,d,x[i+5],5,-701558691);d=gg(d,a,b,c,x[i+10],9,38016083);c=gg(c,d,a,b,x[i+15],14,-660478335);b=gg(b,c,d,a,x[i+4],20,-405537848);
+    a=gg(a,b,c,d,x[i+9],5,568446438);d=gg(d,a,b,c,x[i+14],9,-1019803690);c=gg(c,d,a,b,x[i+3],14,-187363961);b=gg(b,c,d,a,x[i+8],20,1163531501);
+    a=gg(a,b,c,d,x[i+13],5,-1444681467);d=gg(d,a,b,c,x[i+2],9,-51403784);c=gg(c,d,a,b,x[i+7],14,1735328473);b=gg(b,c,d,a,x[i+12],20,-1926607734);
+    a=hh(a,b,c,d,x[i+5],4,-378558);d=hh(d,a,b,c,x[i+8],11,-2022574463);c=hh(c,d,a,b,x[i+11],16,1839030562);b=hh(b,c,d,a,x[i+14],23,-35309556);
+    a=hh(a,b,c,d,x[i+1],4,-1530992060);d=hh(d,a,b,c,x[i+4],11,1272893353);c=hh(c,d,a,b,x[i+7],16,-155497632);b=hh(b,c,d,a,x[i+10],23,-1094730640);
+    a=hh(a,b,c,d,x[i+13],4,681279174);d=hh(d,a,b,c,x[i+0],11,-358537222);c=hh(c,d,a,b,x[i+3],16,-722521979);b=hh(b,c,d,a,x[i+6],23,76029189);
+    a=hh(a,b,c,d,x[i+9],4,-640364487);d=hh(d,a,b,c,x[i+12],11,-421815835);c=hh(c,d,a,b,x[i+15],16,530742520);b=hh(b,c,d,a,x[i+2],23,-995338651);
+    a=ii(a,b,c,d,x[i+0],6,-198630844);d=ii(d,a,b,c,x[i+7],10,1126891415);c=ii(c,d,a,b,x[i+14],15,-1416354905);b=ii(b,c,d,a,x[i+5],21,-57434055);
+    a=ii(a,b,c,d,x[i+12],6,1700485571);d=ii(d,a,b,c,x[i+3],10,-1894986606);c=ii(c,d,a,b,x[i+10],15,-1051523);b=ii(b,c,d,a,x[i+1],21,-2054922799);
+    a=ii(a,b,c,d,x[i+8],6,1873313359);d=ii(d,a,b,c,x[i+15],10,-30611744);c=ii(c,d,a,b,x[i+6],15,-1560198380);b=ii(b,c,d,a,x[i+13],21,1309151649);
+    a=ii(a,b,c,d,x[i+4],6,-145523070);d=ii(d,a,b,c,x[i+11],10,-1120210379);c=ii(c,d,a,b,x[i+2],15,718787259);b=ii(b,c,d,a,x[i+9],21,-343485551);
+    a=safeAdd(a,oa);b=safeAdd(b,ob);c=safeAdd(c,oc);d=safeAdd(d,od);
+  }
+  const r=[a,b,c,d];const h='0123456789abcdef';let s='';
+  for(let i=0;i<r.length*4;i++)s+=h[(r[i>>2]>>((i%4)*8+4))&0xf]+h[(r[i>>2]>>((i%4)*8))&0xf];
+  return s;
+}
+
+async function sendControl() {
+  const hide=document.getElementById('toggle-hide').checked;
+  const msgActive=document.getElementById('toggle-msg').checked;
+  const title=document.getElementById('msg-title').value.trim();
+  const body=document.getElementById('msg-body').value.trim();
+  status('⏳ Envoi...');
+  const ok=await triggerDirect('control',{hide,message:{active:msgActive,title,body}});
+  status(ok?'✅ Commande envoyée ! Changement visible en temps réel.':'❌ Erreur — vérifie ta connexion.');
+}
+
+async function resetAll() {
+  document.getElementById('toggle-hide').checked=false;
+  document.getElementById('toggle-msg').checked=false;
+  status('⏳ Réinitialisation...');
+  const ok=await triggerDirect('control',{hide:false,message:{active:false,title:'',body:''}});
+  status(ok?'✅ Réinitialisé.':'❌ Erreur.');
+}
+
+function setPreset(title,body){
+  document.getElementById('msg-title').value=title;
+  document.getElementById('msg-body').value=body;
+  document.getElementById('toggle-msg').checked=true;
+}
+
+function status(msg){document.getElementById('status-bar').textContent='// '+msg;}
+status('Connecté à Pusher ✓ — en attente de visiteurs...');
+</script>
+</body>
+</html>
